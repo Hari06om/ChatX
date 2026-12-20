@@ -11,7 +11,7 @@ export function errorHandler(err, _req, res, _next) {
 
   if (err instanceof multer.MulterError) {
     status = 400;
-    message = err.code === 'LIMIT_FILE_SIZE' ? 'File is too large (max 10 MB)' : err.message;
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'Image is too large (max 5 MB)' : err.message;
   } else if (err.name === 'CastError') {
     status = 400;
     message = 'Invalid identifier';

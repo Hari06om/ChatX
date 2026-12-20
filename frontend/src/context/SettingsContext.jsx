@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { userApi } from '../services/api';
 
 const KEY = 'chatx:settings';
 const defaults = {
@@ -24,7 +25,16 @@ export function SettingsProvider({ children }) {
     document.documentElement.dataset.theme = settings.theme;
   }, [settings]);
 
-  const update = (patch) => setSettings((s) => ({ ...s, ...patch }));
+  const update = (patch, { sync = true } = {}) => {
+    setSettings((s) => ({ ...s, ...patch }));
+    // mirror the account-level preferences to the server (ignored when logged out)
+    if (!sync) return;
+    const server = {};
+    if ('theme' in patch) server.theme = patch.theme;
+    if ('sound' in patch) server.sound = patch.sound;
+    if ('desktopNotifications' in patch) server.notifications = patch.desktopNotifications;
+    if (Object.keys(server).length) userApi.updatePreferences(server).catch(() => {});
+  };
   const toggleTheme = () => update({ theme: settings.theme === 'chatx-dark' ? 'chatx-light' : 'chatx-dark' });
 
   return <SettingsContext.Provider value={{ settings, update, toggleTheme }}>{children}</SettingsContext.Provider>;

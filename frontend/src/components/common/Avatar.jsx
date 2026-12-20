@@ -9,7 +9,7 @@ export const initials = (name = '?') =>
 
 export default function Avatar({ user, size = 'sm', online, className = '' }) {
   const [failed, setFailed] = useState(false);
-  const src = assetUrl(user?.profilePicture);
+  const src = assetUrl(user?.profilePicture || user?.image);
   const color = COLORS[(user?.name?.charCodeAt(0) || 0) % COLORS.length];
   return (
     <div className={`relative shrink-0 ${className}`}>

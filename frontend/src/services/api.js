@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+export const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
 
 const api = axios.create({ baseURL: API_URL, withCredentials: true, timeout: 30000 });
 
@@ -21,26 +21,33 @@ export const authApi = {
   login: (body) => api.post('/auth/login', body),
   logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me'),
+  forgotPassword: (email) => api.post('/auth/forgot-password', { email }),
+  resetPassword: (token, password) => api.post('/auth/reset-password', { token, password }),
+  verifyEmail: (token) => api.post('/auth/verify-email', { token }),
+  resendVerification: () => api.post('/auth/resend-verification'),
 };
 export const userApi = {
-  search: (search) => api.get('/users', { params: { search } }),
+  search: (search, page = 1, limit = 20) => api.get('/users', { params: { search, page, limit } }),
   get: (id) => api.get(`/users/${id}`),
   updateProfile: (formData) => api.put('/users/profile', formData),
+  updatePreferences: (prefs) => api.put('/users/preferences', prefs),
+};
+export const streamApi = {
+  chatToken: () => api.get('/stream/chat-token'),
+  videoToken: () => api.get('/stream/video-token'),
 };
 export const conversationApi = {
-  list: () => api.get('/conversations'),
-  create: (userId) => api.post('/conversations', { userId }),
-  get: (id) => api.get(`/conversations/${id}`),
-};
-export const messageApi = {
-  list: (conversationId, params) => api.get(`/messages/${conversationId}`, { params }),
-  send: (formData, onUploadProgress) => api.post('/messages', formData, { onUploadProgress }),
-  markRead: (id) => api.put(`/messages/${id}/read`),
+  direct: (userId) => api.post('/conversations/direct', { userId }),
+  createGroup: (formData) => api.post('/conversations/group', formData),
+  updateGroup: (id, formData) => api.patch(`/conversations/group/${id}`, formData),
+  addMembers: (id, userIds) => api.post(`/conversations/group/${id}/members`, { userIds }),
+  removeMember: (id, userId) => api.delete(`/conversations/group/${id}/members/${userId}`),
+  leave: (id) => api.post(`/conversations/group/${id}/leave`),
 };
 export const callApi = {
   list: (params) => api.get('/calls', { params }),
-  get: (id) => api.get(`/calls/${id}`),
-  iceServers: () => api.get('/calls/ice-servers'),
+  create: (body) => api.post('/calls', body),
+  update: (streamCallId, action) => api.patch(`/calls/${streamCallId}`, { action }),
 };
 
 export default api;

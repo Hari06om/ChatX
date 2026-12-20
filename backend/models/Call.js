@@ -1,23 +1,23 @@
 import mongoose from 'mongoose';
 
+// Call history. Media itself is handled by Stream Video and never stored here.
 const callSchema = new mongoose.Schema(
   {
-    caller: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    receiver: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    streamCallId: { type: String, required: true, unique: true },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    members: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }],
+    channelCid: String,
+    isGroup: { type: Boolean, default: false },
     callType: { type: String, enum: ['audio', 'video'], required: true },
-    status: {
-      type: String,
-      enum: ['ringing', 'ongoing', 'completed', 'missed', 'rejected', 'failed'],
-      default: 'ringing',
-    },
+    status: { type: String, enum: ['ringing', 'ongoing', 'completed', 'missed', 'rejected'], default: 'ringing' },
+    joinedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     startedAt: Date,
     endedAt: Date,
-    duration: { type: Number, default: 0 }, // seconds
+    duration: { type: Number, default: 0 },
   },
-  { timestamps: { createdAt: true, updatedAt: false } }
+  { timestamps: true }
 );
 
-callSchema.index({ caller: 1, createdAt: -1 });
-callSchema.index({ receiver: 1, createdAt: -1 });
+callSchema.index({ members: 1, createdAt: -1 });
 
 export default mongoose.model('Call', callSchema);

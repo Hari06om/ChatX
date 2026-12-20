@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { MessageCircle, Phone, UserRound, Settings, LogOut, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useChat } from '../../context/ChatContext';
+import { useChannels } from '../../context/ChannelsContext';
 import { useSettings } from '../../context/SettingsContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import Avatar from '../common/Avatar';
@@ -16,7 +16,7 @@ const items = [
 
 export default function NavRail({ className = '' }) {
   const { user, logout } = useAuth();
-  const { totalUnread } = useChat();
+  const { totalUnread } = useChannels();
   const { settings, toggleTheme } = useSettings();
   const confirm = useConfirm();
   const navigate = useNavigate();

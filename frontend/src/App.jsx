@@ -1,8 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute, GuestRoute } from './components/common/ProtectedRoute';
-import { SocketProvider } from './context/SocketContext';
-import { ChatProvider } from './context/ChatContext';
-import { CallProvider } from './context/CallContext';
+import { StreamProvider } from './context/StreamContext';
 import AppLayout from './components/layout/AppLayout';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -12,17 +10,16 @@ import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
 import CallHistoryPage from './pages/CallHistoryPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
 
 function AuthenticatedApp() {
   return (
     <ProtectedRoute>
-      <SocketProvider>
-        <ChatProvider>
-          <CallProvider>
-            <AppLayout />
-          </CallProvider>
-        </ChatProvider>
-      </SocketProvider>
+      <StreamProvider>
+        <AppLayout />
+      </StreamProvider>
     </ProtectedRoute>
   );
 }
@@ -32,9 +29,12 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
       <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+      <Route path="/forgot-password" element={<GuestRoute><ForgotPasswordPage /></GuestRoute>} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route element={<AuthenticatedApp />}>
         <Route index element={<DashboardPage />} />
-        <Route path="chat/:conversationId" element={<ChatPage />} />
+        <Route path="chat/:channelId" element={<ChatPage />} />
         <Route path="calls" element={<CallHistoryPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />

@@ -1,11 +1,22 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authApi, userApi } from '../services/api';
+import { useSettings } from './SettingsContext';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { update: updateSettings } = useSettings();
+
+  // apply preferences saved on the account (e.g. from another device)
+  useEffect(() => {
+    const p = user?.preferences;
+    if (!p) return;
+    const patch = { sound: p.sound };
+    if (p.theme && p.theme !== 'system') patch.theme = p.theme;
+    updateSettings(patch, { sync: false });
+  }, [user?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     authApi
@@ -45,7 +56,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, updateProfile }}>{children}</AuthContext.Provider>
   );
 }
 

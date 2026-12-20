@@ -8,9 +8,11 @@ export async function protect(req, _res, next) {
     const header = req.headers.authorization;
     if (!token && header?.startsWith('Bearer ')) token = header.slice(7);
     if (!token) throw new ApiError(401, 'Not authenticated');
-    const { id } = verifyToken(token);
+    const { id, iat } = verifyToken(token);
     const user = await User.findById(id);
     if (!user) throw new ApiError(401, 'User no longer exists');
+    if (user.passwordChangedAt && iat * 1000 < user.passwordChangedAt.getTime())
+      throw new ApiError(401, 'Password was changed, please log in again');
     req.user = user;
     next();
   } catch (err) {

@@ -1,16 +1,30 @@
-import { SOCKET_URL } from '../services/api';
+import { SERVER_URL } from '../services/api';
 
-export const assetUrl = (url) => (url?.startsWith('/uploads/') ? `${SOCKET_URL}${url}` : url || '');
+export const assetUrl = (url) => (url?.startsWith('/uploads/') ? `${SERVER_URL}${url}` : url || '');
 
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
+/** Accepts Date, ISO string, ms or Stream's nanosecond timestamps. */
+export function toDate(value) {
+  if (value == null || value === '') return null;
+  if (value instanceof Date) return value;
+  if (typeof value === 'number' || /^\d+$/.test(value)) {
+    const n = Number(value);
+    return new Date(n > 1e14 ? n / 1e6 : n);
+  }
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function formatTime(date) {
-  return new Date(date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const d = toDate(date);
+  if (!d) return '';
+  return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
 export function formatListTime(date) {
-  if (!date) return '';
-  const d = new Date(date);
+  const d = toDate(date);
+  if (!d) return '';
   const now = new Date();
   if (sameDay(d, now)) return formatTime(d);
   const y = new Date(now);
@@ -30,12 +44,13 @@ export function formatDayDivider(date) {
   return d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export function formatLastSeen(date) {
+export function formatLastSeen(value) {
+  const date = toDate(value);
   if (!date) return 'offline';
-  const diff = (Date.now() - new Date(date)) / 1000;
+  const diff = (Date.now() - date) / 1000;
   if (diff < 60) return 'last seen just now';
   if (diff < 3600) return `last seen ${Math.floor(diff / 60)} min ago`;
-  return `last seen ${formatListTime(date).toLowerCase()}${sameDay(new Date(date), new Date()) ? '' : ` at ${formatTime(date)}`}`;
+  return `last seen ${formatListTime(date).toLowerCase()}${sameDay(date, new Date()) ? '' : ` at ${formatTime(date)}`}`;
 }
 
 export function formatDuration(seconds = 0) {
@@ -52,9 +67,14 @@ export function formatBytes(bytes = 0) {
   return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 }
 
-export const messagePreview = (m) => {
+export function messagePreview(m) {
   if (!m) return 'No messages yet';
-  if (m.messageType === 'image') return m.content || '📷 Photo';
-  if (m.messageType === 'file') return m.content || `📎 ${m.attachment?.name || 'File'}`;
-  return m.content;
-};
+  if (m.deleted_at || m.type === 'deleted') return 'Message deleted';
+  if (m.text) return m.text;
+  const a = m.attachments?.[0];
+  if (!a) return '';
+  if (a.type === 'image') return '📷 Photo';
+  if (a.type === 'video') return '🎬 Video';
+  if (a.type === 'voiceRecording' || a.type === 'audio') return '🎤 Audio';
+  return `📎 ${a.title || 'File'}`;
+}

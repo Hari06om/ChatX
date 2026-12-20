@@ -37,6 +37,7 @@ export default function LoginPage() {
           <input type="email" name="email" className="grow" placeholder="Email address" value={form.email} onChange={onChange} autoComplete="email" required autoFocus />
         </label>
         <PasswordInput value={form.password} onChange={onChange} />
+        <div className="-mt-2 text-right"><Link to="/forgot-password" className="link link-hover text-sm opacity-70">Forgot password?</Link></div>
         <button className="btn btn-primary w-full" disabled={submitting}>
           {submitting && <span className="loading loading-spinner loading-sm" />} Sign in
         </button>
