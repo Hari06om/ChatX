@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://chatx-2zao.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://chatx-2zao.onrender.com/uploads/:path*" },
+    { "source": "/((?!assets/|theme-init\\.js|favicon\\.svg).*)", "destination": "/index.html" }
+  ]
+}
