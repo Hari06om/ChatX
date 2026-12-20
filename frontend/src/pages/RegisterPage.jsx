@@ -57,7 +57,12 @@ export default function RegisterPage() {
   return (
     <AuthLayout title="Create your account" subtitle="Join ChatX in less than a minute">
       <form onSubmit={onSubmit} className="space-y-4">
-        {error && <div role="alert" className="alert alert-error alert-soft text-sm">{error}</div>}
+        {error && (
+          <div role="alert" className="alert alert-error alert-soft text-sm">
+            {error}
+            {/already registered/i.test(error) && <Link to="/login" className="link font-medium">Sign in instead</Link>}
+          </div>
+        )}
         <div className="flex items-center gap-4">
           <button type="button" onClick={() => fileRef.current?.click()} className="group relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-base-200 ring-2 ring-base-300" aria-label="Choose profile picture">
             {preview ? <img src={preview} alt="" className="size-full object-cover" /> : <UserRound className="size-8 opacity-40" />}

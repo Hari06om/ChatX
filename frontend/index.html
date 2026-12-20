@@ -6,10 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="ChatX — real-time messaging, audio and video calls" />
     <title>ChatX</title>
-    <script>
-      // apply saved theme before first paint to avoid a flash
-      try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('chatx:settings') || '{}').theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'chatx-dark' : 'chatx-light'); } catch {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

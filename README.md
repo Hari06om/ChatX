@@ -63,4 +63,28 @@ ChatX sends four transactional emails through the mail API set in `VERNATA_LABS_
 
 Only SHA-256 hashes of the tokens are stored. Sending runs in the background with a timeout per attempt (`EMAIL_REQUEST_TIMEOUT_MS`). Failed sends are retried with exponential backoff (`EMAIL_MAX_ATTEMPTS`, `EMAIL_RETRY_DELAY_MS`) on network errors, timeouts, 408, 429 and 5xx responses.
 
-If the URL is empty, emails are written to the server console instead. The provider's exact request format is set in `buildRequest()` in `backend/services/mailService.js`.
+If the URL is empty, emails are written to the server console instead. Requests are sent as JSON `{ to_email, subject, content }`, built by `buildRequest()` in `backend/services/mailService.js`.
+
+## Deploying to Render
+
+ChatX deploys as **one Render Web Service**: Express serves the API and the built React app from the same URL.
+
+| Setting | Value |
+|---|---|
+| Build Command | `npm run build` (installs backend + frontend, builds the frontend) |
+| Start Command | `npm start` |
+
+Environment variables (Render → *Environment*):
+
+| Variable | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `MONGODB_URI` | Your Atlas URI. In Atlas → Network Access, allow `0.0.0.0/0`: Render has no fixed outbound IP on most plans. |
+| `JWT_SECRET` | 32+ random characters (`openssl rand -hex 32`) |
+| `CLIENT_URL` / `SERVER_URL` | Your Render URL, e.g. `https://chatx.onrender.com` |
+| `STREAM_API_KEY` / `STREAM_API_SECRET` | From the Stream dashboard |
+| `VERNATA_LABS_MAIL_API_URL` + `EMAIL_*` | Same values as your local `.env` |
+
+Don't set `PORT` (Render provides it) or `VITE_*` variables: the frontend uses relative `/api` URLs when served by the API.
+
+**Note:** Render's free disk is ephemeral. Uploaded profile and group pictures in `backend/uploads` are lost on each redeploy or restart. For lasting avatars, use a persistent disk or object storage such as S3 or Cloudinary. Chat attachments are unaffected because they're stored on Stream's CDN.

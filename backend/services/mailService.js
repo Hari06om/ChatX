@@ -4,15 +4,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const retryable = (status) => status === 408 || status === 429 || status >= 500;
 
 /**
- * Builds the HTTP request for the Vernata Labs Mail API.
- * TODO(mail-format): this is the only place that knows the provider's request shape —
- * adjust it to match the provider's documented payload/authentication.
+ * Builds the HTTP request for the Vernata Labs Mail API, which requires
+ * `to_email`, `subject` and `content` (the HTML body).
  */
-function buildRequest({ to, subject, html, text }) {
+function buildRequest({ to, subject, html }) {
   return {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ to, subject, html, text }),
+    body: JSON.stringify({ to_email: to, subject, content: html }),
   };
 }
 
@@ -49,5 +48,7 @@ export async function sendMail(message) {
 
 /** Fire-and-forget variant: email problems must never break the user's request. */
 export function sendMailInBackground(message) {
-  sendMail(message).catch((err) => console.error(`[mail] failed to send "${message.subject}" to ${message.to}:`, err.message));
+  sendMail(message)
+    .then((r) => !r.skipped && console.info(`[mail] sent "${message.subject}" to ${message.to} (${r.status})`))
+    .catch((err) => console.error(`[mail] failed to send "${message.subject}" to ${message.to}:`, err.message));
 }
